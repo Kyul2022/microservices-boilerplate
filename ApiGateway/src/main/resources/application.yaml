@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/microservices
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+        - id: profile-service
+          uri: lb://profile-service
+          predicates:
+            - Path=/api/profile/**
+
+# Service-to-service authentication (if needed)
+keycloak:
+  token-uri: http://localhost:8180/realms/microservices/protocol/openid-connect/token
+  client-id: api-gateway-client
+  client-secret: your-client-secret-here
+
+eureka:
+    client:
+      service-url:
+        defaultZone: http://127.0.0.1:8761/eureka/
+      enabled: true
+    instance:
+      prefer-ip-address: true
+      hostname: localhost     # Explicitly set the hostname to localhost
+
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.cloud.gateway: DEBUG
